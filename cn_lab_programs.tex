@@ -63,50 +63,46 @@
 \begin{lstlisting}[style=javastyle]
 import java.util.*;
 
-public class CRC {
-    static String xorDivide(String dividend, String divisor) {
-        char[] rem = dividend.toCharArray();
-        int n = divisor.length();
-        for (int i = 0; i <= rem.length - n; i++) {
-            if (rem[i] == '1') {
-                for (int j = 0; j < n; j++) {
-                    rem[i + j] = (rem[i + j] == divisor.charAt(j)) ? '0' : '1';
-                }
-            }
-        }
-        return new String(rem).substring(rem.length - (n - 1));
+class CRC {
+    static String gen = "10001000000100001";
+
+    static String crc(String data) {
+        char[] s = (data + "0000000000000000").toCharArray();
+        for (int i = 0; i <= s.length - 17; i++)
+            if (s[i] == '1')
+                for (int j = 0; j < 17; j++)
+                    s[i + j] = (s[i + j] == gen.charAt(j)) ? '0' : '1';
+        return new String(s, s.length - 16, 16);
     }
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        String poly = "10001000000100001"; // CRC-CCITT (x^16 + x^12 + x^5 + 1)
+        System.out.print("Enter the data bits: ");
+        String data = sc.nextLine();
+        String c = crc(data), code = data + c;
 
-        System.out.print("Enter data bits: ");
-        String data = sc.next();
+        System.out.println("\nOriginal Data: " + data);
+        System.out.println("CRC-CCITT (16-bit): " + c);
+        System.out.println("Transmitted Data: " + code);
 
-        String padded = data + "0000000000000000"; // 16 zeros
-        String crc = xorDivide(padded, poly);
-        String codeword = data + crc;
-        System.out.println("Transmitted Codeword: " + codeword);
+        System.out.print("\nEnter received data for error checking: ");
+        String rec = sc.nextLine(), rem = crc(rec);
 
-        System.out.print("Enter received codeword: ");
-        String received = sc.next();
-        String check = xorDivide(received, poly);
-
-        if (check.contains("1"))
-            System.out.println("Error detected in received data!");
-        else
-            System.out.println("No error detected.");
+        System.out.println("\nReceived Data: " + rec);
+        System.out.println("Remainder: " + rem);
+        System.out.println(rem.matches("0{16}")
+                ? "Result: No error detected."
+                : "Result: Error detected!");
         sc.close();
     }
 }
 \end{lstlisting}
 \begin{trickbox}
-\textbf{Mnemonic: ``Pad 16, Divide by 1-12-5-0, Append, Re-divide''}
+\textbf{Mnemonic: ``Pad 16, XOR-Divide by 1-12-5-0, Check 16 Zeros''}
 \begin{itemize}
     \item \textbf{Polynomial:} $x^{16}+x^{12}+x^5+1 \rightarrow$ 17 bits with `1` at positions 16, 12, 5, 0.
-    \item \textbf{Sender:} Append 16 zeros $\rightarrow$ XOR-divide by poly $\rightarrow$ append remainder (CRC) to data.
-    \item \textbf{Receiver:} XOR-divide received codeword by same poly $\rightarrow$ if remainder has any `1`, Error!
+    \item \textbf{crc(data):} Append 16 zeros $\rightarrow$ XOR-divide $\rightarrow$ return last 16 chars.
+    \item \textbf{Verify:} \texttt{rem.matches("0\{16\}")} $\rightarrow$ No error, else Error detected!
 \end{itemize}
 \end{trickbox}
 
@@ -116,101 +112,131 @@ public class CRC {
 import java.util.*;
 
 public class SlidingWindowProtocol {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         Random r = new Random();
+        int ws = 4, start = 0, next = 0;
 
-        int n, ws = 4, start = 0;
-
-        System.out.print("Enter the number of frames to be sent: ");
-        n = sc.nextInt();
+        System.out.println("Enter the number of frames to be sent:");
+        int n = sc.nextInt();
 
         while (start < n) {
-            System.out.println("\nSender: Sending frames...");
-
-            for (int i = start; i < start + ws && i < n; i++)
+            System.out.println("\nSender: Sending frames in the window...");
+            for (int i = next; i < start + ws && i < n; i++)
                 System.out.println("Sender: Sending frame " + i);
 
             System.out.println("\nReceiver: Receiving frames...");
-
             for (int i = start; i < start + ws && i < n; i++) {
                 if (r.nextBoolean()) {
                     System.out.println("Receiver: Frame " + i + " is corrupted or lost.");
-                    System.out.println("Receiver: Sending NACK for frame " + i);
+                    System.out.println("Receiver: Sending negative acknowledgment (NACK) for frame " + i);
+                    next = i;
                     break;
-                } else {
-                    System.out.println("Receiver: Successfully received frame " + i);
-                    System.out.println("Receiver: Sending ACK for frame " + i);
-                    start++;
                 }
+                System.out.println("Receiver: Successfully received frame " + i);
+                System.out.println("Receiver: Sending acknowledgment (ACK) for frame " + i);
+                next = ++start;
             }
-
             System.out.println("\nSender: Waiting for ACK/NACK...");
+            Thread.sleep(1000);
         }
-
         System.out.println("\nAll frames have been successfully transmitted!");
         sc.close();
     }
 }
 \end{lstlisting}
 \begin{trickbox}
-\textbf{Mnemonic: ``Window of 4, Slide on ACK, Break on NACK''}
+\textbf{Mnemonic: ``Window 4, Slide on ACK, Break on NACK''}
 \begin{itemize}
-    \item Keep \texttt{ws = 4} and \texttt{start = 0}. Loop \texttt{while (start < n)}.
-    \item Send loop: \texttt{i = start} to \texttt{start + ws} (and \texttt{< n}).
-    \item Receive loop: use \texttt{r.nextBoolean()} to simulate loss. If lost $\rightarrow$ print NACK and \texttt{break}. If OK $\rightarrow$ print ACK and \texttt{start++}.
+    \item Keep \texttt{ws = 4}, \texttt{start = 0}, \texttt{next = 0}. Loop \texttt{while (start < n)}.
+    \item Send from \texttt{next} to \texttt{start + ws}.
+    \item Receive from \texttt{start}: if \texttt{r.nextBoolean()} $\rightarrow$ NACK, \texttt{next = i}, \texttt{break}; else ACK and \texttt{next = ++start}.
 \end{itemize}
 \end{trickbox}
 
-% 3. RSA
+% 3. Bellman-Ford
+\section{Shortest Path using Bellman-Ford Algorithm}
+\begin{lstlisting}[style=javastyle]
+import java.util.*;
+
+class BF {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter number of vertices: ");
+        int n = sc.nextInt();
+        int[][] cost = new int[n][n];
+        int[] dist = new int[n];
+
+        System.out.println("Enter cost matrix (0 for no connection):");
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                cost[i][j] = sc.nextInt();
+
+        System.out.print("Enter source vertex: ");
+        int src = sc.nextInt();
+
+        Arrays.fill(dist, 9999);
+        dist[src] = 0;
+
+        for (int k = 1; k < n; k++)
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                    if (cost[i][j] != 0 && dist[i] != 9999 && dist[i] + cost[i][j] < dist[j])
+                        dist[j] = dist[i] + cost[i][j];
+
+        System.out.println("\nShortest distances:");
+        for (int i = 0; i < n; i++)
+            System.out.println("Vertex " + i + " : " + (dist[i] == 9999 ? "Unreachable" : dist[i]));
+        sc.close();
+    }
+}
+\end{lstlisting}
+\begin{trickbox}
+\textbf{Mnemonic: ``Fill 9999, src = 0, Relax (n-1) times''}
+\begin{itemize}
+    \item 0-indexed vertices (\texttt{0} to \texttt{n-1}). \texttt{0} in cost matrix means no edge.
+    \item Triple loop (\texttt{k = 1..n-1}, \texttt{i}, \texttt{j}): if \texttt{cost[i][j] != 0} and \texttt{dist[i] + cost[i][j] < dist[j]}, update \texttt{dist[j]}.
+\end{itemize}
+\end{trickbox}
+
+% 4. RSA
 \section{RSA Encryption and Decryption}
 \begin{lstlisting}[style=javastyle]
 import java.util.*;
 
 public class rsa {
-    static int gcd(int a, int b) {
-        while (b != 0) {
-            int r = a % b;
-            a = b;
-            b = r;
-        }
-        return a;
+    static int gcd(int m, int n) {
+        while (n != 0) { int r = m % n; m = n; n = r; }
+        return m;
     }
 
-    public static void main(String args[]) {
+    public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-
-        System.out.println("Enter the text:");
-        String message = sc.nextLine();
-
-        System.out.println("Enter the value of P and Q:");
+        System.out.println("Enter the Message tobe encrypted:");
+        String msg = sc.nextLine();
+        System.out.println("Enter value of p and q\n");
         int p = sc.nextInt(), q = sc.nextInt();
 
-        int n = p * q;
-        int phi = (p - 1) * (q - 1);
-        int e = 2, d = 2;
-
+        int n = p * q, phi = (p - 1) * (q - 1), e = 2, d = 2;
         while (gcd(e, phi) != 1) e++;
-        while ((e * d) % phi != 1) d++;
+        while ((e * d - 1) % phi != 0) d++;
 
-        int encrypted[] = new int[message.length()];
+        int len = msg.length();
+        int[] enc = new int[len];
 
-        System.out.print("Encrypted Text is: ");
-        for (int i = 0; i < message.length(); i++) {
-            int value = message.charAt(i) - 96;
-            encrypted[i] = 1;
-            for (int j = 0; j < e; j++)
-                encrypted[i] = (encrypted[i] * value) % n;
-            System.out.print(encrypted[i] + " ");
-            System.out.print((char)(encrypted[i] + 96) + " ");
+        System.out.println("\n Encrypted message\n");
+        for (int i = 0; i < len; i++) {
+            int val = msg.charAt(i) - 96;
+            enc[i] = 1;
+            for (int j = 0; j < e; j++) enc[i] = (enc[i] * val) % n;
+            System.out.print(enc[i] + "" + (char)(enc[i] + 96));
         }
 
-        System.out.print("\nDecrypted Text is: ");
-        for (int i = 0; i < message.length(); i++) {
-            int value = 1;
-            for (int j = 0; j < d; j++)
-                value = (value * encrypted[i]) % n;
-            System.out.print((char)(value + 96));
+        System.out.println("\n Decrypted message\n ");
+        for (int i = 0; i < len; i++) {
+            int val = 1;
+            for (int j = 0; j < d; j++) val = (val * enc[i]) % n;
+            System.out.print((char)(val + 96));
         }
         sc.close();
     }
@@ -220,80 +246,8 @@ public class rsa {
 \textbf{Mnemonic: ``P, Q $\rightarrow$ N, Phi $\rightarrow$ E, D $\rightarrow$ Mod-Pow''}
 \begin{itemize}
     \item $n = p \cdot q$, $\phi = (p-1)(q-1)$.
-    \item Find $e$: \texttt{gcd(e, phi) == 1}. Find $d$: \texttt{(e * d) \% phi == 1}.
-    \item Encrypt: multiply \texttt{value} $e$ times mod $n$. Decrypt: multiply \texttt{encrypted[i]} $d$ times mod $n$.
-    \item Offset \texttt{96} maps `'a'` (97) $\leftrightarrow 1$.
-\end{itemize}
-\end{trickbox}
-
-% 4. Bellman-Ford
-\section{Shortest Path using Bellman-Ford Algorithm}
-\begin{lstlisting}[style=javastyle]
-import java.util.*;
-
-public class BellmanFord {
-    static final int MAX = 999;
-
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-
-        System.out.println("Enter the number of vertices");
-        int n = sc.nextInt();
-
-        int graph[][] = new int[n + 1][n + 1];
-        int distance[] = new int[n + 1];
-
-        System.out.println("Enter the adjacency matrix");
-        for (int i = 1; i <= n; i++) {
-            for (int j = 1; j <= n; j++) {
-                graph[i][j] = sc.nextInt();
-                if (i != j && graph[i][j] == 0)
-                    graph[i][j] = MAX;
-            }
-        }
-
-        System.out.println("Enter the source vertex");
-        int source = sc.nextInt();
-
-        Arrays.fill(distance, MAX);
-        distance[source] = 0;
-
-        for (int k = 1; k < n; k++) {
-            for (int i = 1; i <= n; i++) {
-                for (int j = 1; j <= n; j++) {
-                    if (graph[i][j] != MAX &&
-                        distance[i] != MAX &&
-                        distance[j] > distance[i] + graph[i][j]) {
-                        distance[j] = distance[i] + graph[i][j];
-                    }
-                }
-            }
-        }
-
-        for (int i = 1; i <= n; i++) {
-            for (int j = 1; j <= n; j++) {
-                if (graph[i][j] != MAX &&
-                    distance[i] != MAX &&
-                    distance[j] > distance[i] + graph[i][j]) {
-                    System.out.println("Graph contains negative cycle");
-                    return;
-                }
-            }
-        }
-
-        for (int i = 1; i <= n; i++)
-            System.out.println("Distance of source " + source +
-                    " to " + i + " is " + distance[i]);
-        sc.close();
-    }
-}
-\end{lstlisting}
-\begin{trickbox}
-\textbf{Mnemonic: ``Init 999, Relax (n-1) times, Check 1 more time''}
-\begin{itemize}
-    \item Replace `0` off-diagonal entries with `MAX = 999`. Set `distance[source] = 0`.
-    \item Triple loop (`k = 1` to `n-1`, `i`, `j`): if `dist[j] > dist[i] + graph[i][j]`, update `dist[j]`.
-    \item Run `i, j` one extra time: if it still relaxes $\rightarrow$ Negative Cycle!
+    \item \texttt{gcd(e, phi) == 1} for $e$; \texttt{(e * d - 1) \% phi == 0} for $d$.
+    \item Encrypt: multiply \texttt{val} $e$ times mod $n$. Decrypt: multiply \texttt{enc[i]} $d$ times mod $n$.
 \end{itemize}
 \end{trickbox}
 
@@ -305,54 +259,52 @@ import java.util.*;
 public class leaky {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-
-        int bucket, rate, seconds, count = 0, drop, sent;
-        int packet[] = new int[25];
-
         System.out.println("Enter The Bucket Size");
-        bucket = sc.nextInt();
-
+        int cap = sc.nextInt();
         System.out.println("Enter The Operation Rate");
-        rate = sc.nextInt();
-
+        int process = sc.nextInt();
         System.out.println("Enter The No. Of Seconds You Want To Simulate");
-        seconds = sc.nextInt();
+        int nsec = sc.nextInt();
 
-        for (int i = 0; i < seconds; i++) {
-            System.out.print("Enter The Size Of The Packet Entering At " + (i + 1) + ": ");
-            packet[i] = sc.nextInt();
+        if (cap <= 0 || process <= 0 || nsec <= 0 || nsec > 25) {
+            System.out.println("Invalid input!");
+            sc.close();
+            return;
         }
 
-        System.out.println("\nSecond\tReceived\tSent\tLeft\tDropped");
-
-        for (int i = 0; i < seconds || count != 0; i++) {
-            int received = (i < seconds) ? packet[i] : 0;
-
-            count += received;
-            drop = 0;
-
-            if (count > bucket) {
-                drop = count - bucket;
-                count = bucket;
+        int[] inp = new int[nsec];
+        for (int i = 0; i < nsec; i++) {
+            System.out.print("Enter The Size Of The Packet Entering At " + (i + 1) + " sec: ");
+            inp[i] = sc.nextInt();
+            if (inp[i] < 0) {
+                System.out.println("Invalid packet size!");
+                sc.close();
+                return;
             }
+        }
 
-            sent = Math.min(count, rate);
+        System.out.println("\nSecond | Packet Received | Packet Sent | Packet Left | Packet Dropped");
+        for (int i = 0, count = 0; i < nsec || count != 0; i++) {
+            int rec = (i < nsec) ? inp[i] : 0, drop = 0;
+            count += rec;
+            if (count > cap) {
+                drop = count - cap;
+                count = cap;
+            }
+            int sent = Math.min(count, process);
             count -= sent;
-
-            System.out.println((i + 1) + "\t" + received + "\t\t" +
-                    sent + "\t" + count + "\t" + drop);
+            System.out.println((i + 1) + "\t\t" + rec + "\t\t" + sent + "\t\t" + count + "\t\t" + drop);
         }
         sc.close();
     }
 }
 \end{lstlisting}
 \begin{trickbox}
-\textbf{Mnemonic: ``Add $\rightarrow$ Cap (Drop) $\rightarrow$ Leak (Min) $\rightarrow$ Subtract''}
+\textbf{Mnemonic: ``Validate $\rightarrow$ Add $\rightarrow$ Cap (Drop) $\rightarrow$ Leak (Min)''}
 \begin{itemize}
-    \item Loop while `i < seconds || count != 0` (drains remaining packets).
-    \item `count += received;`
-    \item If `count > bucket`: `drop = count - bucket; count = bucket;`
-    \item `sent = Math.min(count, rate); count -= sent;`
+    \item Validate \texttt{cap, process, nsec (<=25)} and \texttt{inp[i] >= 0}.
+    \item Single loop \texttt{i < nsec || count != 0}: \texttt{rec = (i < nsec) ? inp[i] : 0}.
+    \item \texttt{count += rec}, cap at \texttt{cap} (excess = \texttt{drop}), \texttt{sent = Math.min(count, process)}, \texttt{count -= sent}.
 \end{itemize}
 \end{trickbox}
 
