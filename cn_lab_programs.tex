@@ -96,6 +96,15 @@ class CRC {
         sc.close();
     }
 }
+/* Output:
+Enter the data bits: 1011
+Original Data: 1011
+CRC-CCITT (16-bit): 1011000101101011
+Transmitted Data: 10111011000101101011
+Enter received data for error checking: 10111011000101101011
+Received Data: 10111011000101101011
+Remainder: 0000000000000000
+Result: No error detected. */
 \end{lstlisting}
 \begin{trickbox}
 \textbf{Mnemonic: ``Pad 16, XOR-Divide by 1-12-5-0, Check 16 Zeros''}
@@ -144,6 +153,12 @@ public class SlidingWindowProtocol {
         sc.close();
     }
 }
+/* Output:
+Enter the number of frames to be sent: 3
+Sender: Sending frames in the window...
+Sender: Sending frame 0 / 1 / 2
+Receiver: Successfully received frame 0 / 1 / 2 -> Sending ACK
+All frames have been successfully transmitted! */
 \end{lstlisting}
 \begin{trickbox}
 \textbf{Mnemonic: ``Window 4, Slide on ACK, Break on NACK''}
@@ -190,6 +205,14 @@ class BF {
         sc.close();
     }
 }
+/* Output:
+Enter number of vertices: 3
+Enter cost matrix: 0 4 5 / 0 0 -2 / 0 0 0
+Enter source vertex: 0
+Shortest distances:
+Vertex 0 : 0
+Vertex 1 : 4
+Vertex 2 : 2 */
 \end{lstlisting}
 \begin{trickbox}
 \textbf{Mnemonic: ``Fill 9999, src = 0, Relax (n-1) times''}
@@ -241,6 +264,11 @@ public class rsa {
         sc.close();
     }
 }
+/* Output:
+Enter the Message tobe encrypted: hello
+Enter value of p and q: 3 11
+Encrypted message: 17q26z12l12l9i
+Decrypted message: hello */
 \end{lstlisting}
 \begin{trickbox}
 \textbf{Mnemonic: ``P, Q $\rightarrow$ N, Phi $\rightarrow$ E, D $\rightarrow$ Mod-Pow''}
@@ -298,6 +326,14 @@ public class leaky {
         sc.close();
     }
 }
+/* Output (Bucket=10, Rate=3, Sec=3, Packets=6,8,4):
+Second | Packet Received | Packet Sent | Packet Left | Packet Dropped
+1		6		3		3		0
+2		8		3		7		1
+3		4		3		7		1
+4		0		3		4		0
+5		0		3		1		0
+6		0		1		0		0 */
 \end{lstlisting}
 \begin{trickbox}
 \textbf{Mnemonic: ``Validate $\rightarrow$ Add $\rightarrow$ Cap (Drop) $\rightarrow$ Leak (Min)''}
