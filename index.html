@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CN Lab Programs (BCS502) — Quick Reference</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #21262d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --green: #3fb950;
+      --green-soft: rgba(63, 185, 80, 0.16);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 4rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 17, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 2rem auto 0;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      scroll-margin-top: 120px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 650;
+    }
+
+    .card-num {
+      color: var(--accent);
+      margin-right: 0.35rem;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    pre {
+      margin: 0;
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #e6edf3;
+      background: #0b0f14;
+      tab-size: 4;
+    }
+
+    .trick {
+      padding: 1rem 1.25rem;
+      background: var(--accent-soft);
+      border-top: 1px solid rgba(88, 166, 255, 0.25);
+      font-size: 0.9rem;
+    }
+
+    .trick-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .trick ul {
+      padding-left: 1.25rem;
+      color: var(--text);
+    }
+
+    .trick li + li {
+      margin-top: 0.2rem;
+    }
+
+    code.inline {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.84em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 0.85rem 1rem;
+      }
+      main {
+        padding: 0 1rem;
+      }
+      .card {
+        scroll-margin-top: 165px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-row">
+        <h1>Computer Networks Lab — Programs &amp; Tricks</h1>
+        <span class="badge">7 Java Programs</span>
+      </div>
+      <nav class="nav-pills" aria-label="Go to program">
+        <a class="nav-btn" href="#prog-1">1. CRC-CCITT</a>
+        <a class="nav-btn" href="#prog-2">2. Sliding Window</a>
+        <a class="nav-btn" href="#prog-3">3. RSA</a>
+        <a class="nav-btn" href="#prog-4">4. Bellman-Ford</a>
+        <a class="nav-btn" href="#prog-5">5. Leaky Bucket</a>
+        <a class="nav-btn" href="#prog-6">6. TCP File Transfer</a>
+        <a class="nav-btn" href="#prog-7">7. UDP Client-Server</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. CRC-CCITT -->
+    <section class="card" id="prog-1">
+      <div class="card-header">
+        <h2 class="card-title"><span class="card-num">01.</span>Error Detecting Code using CRC-CCITT (16-bit)</h2>
+        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+      </div>
+      <pre><code>import java.util.*;
+
+public class CRC {
+    static String xorDivide(String dividend, String divisor) {
+        char[] rem = dividend.toCharArray();
+        int n = divisor.length();
+        for (int i = 0; i &lt;= rem.length - n; i++) {
+            if (rem[i] == '1') {
+                for (int j = 0; j &lt; n; j++) {
+                    rem[i + j] = (rem[i + j] == divisor.charAt(j)) ? '0' : '1';
+                }
+            }
+        }
+        return new String(rem).substring(rem.length - (n - 1));
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String poly = "10001000000100001"; // CRC-CCITT (x^16 + x^12 + x^5 + 1)
+
+        System.out.print("Enter data bits: ");
+        String data = sc.next();
+
+        String padded = data + "0000000000000000"; // 16 zeros
+        String crc = xorDivide(padded, poly);
+        String codeword = data + crc;
+        System.out.println("Transmitted Codeword: " + codeword);
+
+        System.out.print("Enter received codeword: ");
+        String received = sc.next();
+        String check = xorDivide(received, poly);
+
+        if (check.contains("1"))
+            System.out.println("Error detected in received data!");
+        else
+            System.out.println("No error detected.");
+        sc.close();
+    }
+}</code></pre>
+      <div class="trick">
+        <div class="trick-title">Easy to Remember Trick: "Pad 16, Divide by 1-12-5-0, Append, Re-divide"</div>
+        <ul>
+          <li><strong>Polynomial:</strong> <code class="inline">x^16 + x^12 + x^5 + 1</code> &rarr; 17 bits with <code class="inline">1</code> at positions 16, 12, 5, 0.</li>
+          <li><strong>Sender:</strong> Append 16 zeros &rarr; XOR-divide &rarr; append remainder (CRC) to data.</li>
+          <li><strong>Receiver:</strong> XOR-divide received codeword &rarr; if remainder contains <code class="inline">1</code>, Error!</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. Sliding Window -->
+    <section class="card" id="prog-2">
+      <div class="card-header">
+        <h2 class="card-title"><span class="card-num">02.</span>Sliding Window Protocol (Data Link Layer)</h2>
+        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+      </div>
+      <pre><code>import java.util.*;
+
+public class SlidingWindowProtocol {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Random r = new Random();
+
+        int n, ws = 4, start = 0;
+
+        System.out.print("Enter the number of frames to be sent: ");
+        n = sc.nextInt();
+
+        while (start &lt; n) {
+            System.out.println("\nSender: Sending frames...");
+
+            for (int i = start; i &lt; start + ws &amp;&amp; i &lt; n; i++)
+                System.out.println("Sender: Sending frame " + i);
+
+            System.out.println("\nReceiver: Receiving frames...");
+
+            for (int i = start; i &lt; start + ws &amp;&amp; i &lt; n; i++) {
+                if (r.nextBoolean()) {
+                    System.out.println("Receiver: Frame " + i + " is corrupted or lost.");
+                    System.out.println("Receiver: Sending NACK for frame " + i);
+                    break;
+                } else {
+                    System.out.println("Receiver: Successfully received frame " + i);
+                    System.out.println("Receiver: Sending ACK for frame " + i);
+                    start++;
+                }
+            }
+
+            System.out.println("\nSender: Waiting for ACK/NACK...");
+        }
+
+        System.out.println("\nAll frames have been successfully transmitted!");
+        sc.close();
+    }
+}</code></pre>
+      <div class="trick">
+        <div class="trick-title">Easy to Remember Trick: "Window of 4, Slide on ACK, Break on NACK"</div>
+        <ul>
+          <li>Keep <code class="inline">ws = 4</code> and <code class="inline">start = 0</code>. Loop <code class="inline">while (start &lt; n)</code>.</li>
+          <li>Send loop: <code class="inline">i = start</code> to <code class="inline">start + ws</code> (and <code class="inline">&lt; n</code>).</li>
+          <li>Receive loop: <code class="inline">r.nextBoolean()</code> simulates loss &rarr; NACK &amp; <code class="inline">break</code>, else ACK &amp; <code class="inline">start++</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. RSA -->
+    <section class="card" id="prog-3">
+      <div class="card-header">
+        <h2 class="card-title"><span class="card-num">03.</span>RSA Encryption and Decryption</h2>
+        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+      </div>
+      <pre><code>import java.util.*;
+
+public class rsa {
+    static int gcd(int a, int b) {
+        while (b != 0) {
+            int r = a % b;
+            a = b;
+            b = r;
+        }
+        return a;
+    }
+
+    public static void main(String args[]) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Enter the text:");
+        String message = sc.nextLine();
+
+        System.out.println("Enter the value of P and Q:");
+        int p = sc.nextInt(), q = sc.nextInt();
+
+        int n = p * q;
+        int phi = (p - 1) * (q - 1);
+        int e = 2, d = 2;
+
+        while (gcd(e, phi) != 1) e++;
+        while ((e * d) % phi != 1) d++;
+
+        int encrypted[] = new int[message.length()];
+
+        System.out.print("Encrypted Text is: ");
+
+        for (int i = 0; i &lt; message.length(); i++) {
+            int value = message.charAt(i) - 96;
+            encrypted[i] = 1;
+
+            for (int j = 0; j &lt; e; j++)
+                encrypted[i] = (encrypted[i] * value) % n;
+
+            System.out.print(encrypted[i] + " ");
+            System.out.print((char)(encrypted[i] + 96) + " ");
+        }
+
+        System.out.print("\nDecrypted Text is: ");
+
+        for (int i = 0; i &lt; message.length(); i++) {
+            int value = 1;
+
+            for (int j = 0; j &lt; d; j++)
+                value = (value * encrypted[i]) % n;
+
+            System.out.print((char)(value + 96));
+        }
+
+        sc.close();
+    }
+}</code></pre>
+      <div class="trick">
+        <div class="trick-title">Easy to Remember Trick: "P, Q &rarr; N, Phi &rarr; E, D &rarr; Mod-Pow"</div>
+        <ul>
+          <li><code class="inline">n = p * q</code>, <code class="inline">phi = (p - 1) * (q - 1)</code>.</li>
+          <li><code class="inline">gcd(e, phi) == 1</code> for <code class="inline">e</code>; <code class="inline">(e * d) % phi == 1</code> for <code class="inline">d</code>.</li>
+          <li>Encrypt: multiply <code class="inline">value</code> <code class="inline">e</code> times mod <code class="inline">n</code>. Decrypt: multiply <code class="inline">encrypted[i]</code> <code class="inline">d</code> times mod <code class="inline">n</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Bellman-Ford -->
+    <section class="card" id="prog-4">
+      <div class="card-header">
+        <h2 class="card-title"><span class="card-num">04.</span>Shortest Path using Bellman-Ford Algorithm</h2>
+        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+      </div>
+      <pre><code>import java.util.*;
+
+public class BellmanFord {
+    static final int MAX = 999;
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Enter the number of vertices");
+        int n = sc.nextInt();
+
+        int graph[][] = new int[n + 1][n + 1];
+        int distance[] = new int[n + 1];
+
+        System.out.println("Enter the adjacency matrix");
+
+        for (int i = 1; i &lt;= n; i++) {
+            for (int j = 1; j &lt;= n; j++) {
+                graph[i][j] = sc.nextInt();
+
+                if (i != j &amp;&amp; graph[i][j] == 0)
+                    graph[i][j] = MAX;
+            }
+        }
+
+        System.out.println("Enter the source vertex");
+        int source = sc.nextInt();
+
+        Arrays.fill(distance, MAX);
+        distance[source] = 0;
+
+        for (int k = 1; k &lt; n; k++) {
+            for (int i = 1; i &lt;= n; i++) {
+                for (int j = 1; j &lt;= n; j++) {
+                    if (graph[i][j] != MAX &amp;&amp;
+                        distance[i] != MAX &amp;&amp;
+                        distance[j] &gt; distance[i] + graph[i][j]) {
+                        distance[j] = distance[i] + graph[i][j];
+                    }
+                }
+            }
+        }
+
+        for (int i = 1; i &lt;= n; i++) {
+            for (int j = 1; j &lt;= n; j++) {
+                if (graph[i][j] != MAX &amp;&amp;
+                    distance[i] != MAX &amp;&amp;
+                    distance[j] &gt; distance[i] + graph[i][j]) {
+                    System.out.println("Graph contains negative cycle");
+                    return;
+                }
+            }
+        }
+
+        for (int i = 1; i &lt;= n; i++)
+            System.out.println("Distance of source " + source +
+                    " to " + i + " is " + distance[i]);
+
+        sc.close();
+    }
+}</code></pre>
+      <div class="trick">
+        <div class="trick-title">Easy to Remember Trick: "Init 999, Relax (n-1) times, Check 1 more time"</div>
+        <ul>
+          <li>Replace <code class="inline">0</code> off-diagonal entries with <code class="inline">MAX = 999</code>. Set <code class="inline">distance[source] = 0</code>.</li>
+          <li>Triple loop (<code class="inline">k = 1..n-1</code>, <code class="inline">i</code>, <code class="inline">j</code>): relax if <code class="inline">dist[j] &gt; dist[i] + graph[i][j]</code>.</li>
+          <li>Run <code class="inline">i, j</code> one extra time: if it still relaxes &rarr; Negative Cycle!</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. Leaky Bucket -->
+    <section class="card" id="prog-5">
+      <div class="card-header">
+        <h2 class="card-title"><span class="card-num">05.</span>Congestion Control using Leaky Bucket</h2>
+        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+      </div>
+      <pre><code>import java.util.*;
+
+public class leaky {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int bucket, rate, seconds, count = 0, drop, sent;
+        int packet[] = new int[25];
+
+        System.out.println("Enter The Bucket Size");
+        bucket = sc.nextInt();
+
+        System.out.println("Enter The Operation Rate");
+        rate = sc.nextInt();
+
+        System.out.println("Enter The No. Of Seconds You Want To Simulate");
+        seconds = sc.nextInt();
+
+        for (int i = 0; i &lt; seconds; i++) {
+            System.out.print("Enter The Size Of The Packet Entering At " + (i + 1) + ": ");
+            packet[i] = sc.nextInt();
+        }
+
+        System.out.println("\nSecond\tReceived\tSent\tLeft\tDropped");
+
+        for (int i = 0; i &lt; seconds || count != 0; i++) {
+            int received = (i &lt; seconds) ? packet[i] : 0;
+
+            count += received;
+            drop = 0;
+
+            if (count &gt; bucket) {
+                drop = count - bucket;
+                count = bucket;
+            }
+
+            sent = Math.min(count, rate);
+            count -= sent;
+
+            System.out.println((i + 1) + "\t" + received + "\t\t" +
+                    sent + "\t" + count + "\t" + drop);
+        }
+
+        sc.close();
+    }
+}</code></pre>
+      <div class="trick">
+        <div class="trick-title">Easy to Remember Trick: "Add &rarr; Cap (Drop) &rarr; Leak (Min) &rarr; Subtract"</div>
+        <ul>
+          <li>Loop while <code class="inline">i &lt; seconds || count != 0</code> to drain remaining packets.</li>
+          <li><code class="inline">count += received</code>; if <code class="inline">count &gt; bucket</code>, drop excess and cap at <code class="inline">bucket</code>.</li>
+          <li><code class="inline">sent = Math.min(count, rate)</code>; <code class="inline">count -= sent</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. TCP File Transfer -->
+    <section class="card" id="prog-6">
+      <div class="card-header">
+        <h2 class="card-title"><span class="card-num">06.</span>TCP/IP Client-Server File Transfer</h2>
+        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+      </div>
+      <pre><code>// TCPServer.java
+import java.io.*;
+import java.net.*;
+
+public class TCPServer {
+    public static void main(String[] args) throws Exception {
+        ServerSocket ss = new ServerSocket(4000);
+        System.out.println("Server ready for connection...");
+        Socket sock = ss.accept();
+
+        BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream()));
+        PrintWriter out = new PrintWriter(sock.getOutputStream(), true);
+
+        String fname = in.readLine();
+        File file = new File(fname);
+        if (file.exists()) {
+            BufferedReader fileReader = new BufferedReader(new FileReader(file));
+            String line;
+            while ((line = fileReader.readLine()) != null) {
+                out.println(line);
+            }
+            fileReader.close();
+        } else {
+            out.println("File not found!");
+        }
+        sock.close();
+        ss.close();
+    }
+}
+
+// TCPClient.java
+import java.io.*;
+import java.net.*;
+
+public class TCPClient {
+    public static void main(String[] args) throws Exception {
+        Socket sock = new Socket("127.0.0.1", 4000);
+        BufferedReader kb = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter out = new PrintWriter(sock.getOutputStream(), true);
+        BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream()));
+
+        System.out.print("Enter the file name: ");
+        String fname = kb.readLine();
+        out.println(fname);
+
+        String line;
+        while ((line = in.readLine()) != null) {
+            System.out.println(line);
+        }
+        sock.close();
+    }
+}</code></pre>
+      <div class="trick">
+        <div class="trick-title">Easy to Remember Trick: "ServerSocket &rarr; accept &rarr; readLine &rarr; FileReader &rarr; println"</div>
+        <ul>
+          <li><strong>Server:</strong> <code class="inline">ServerSocket(4000)</code> &rarr; <code class="inline">accept()</code> &rarr; read filename &rarr; if <code class="inline">file.exists()</code>, send lines via <code class="inline">PrintWriter</code>.</li>
+          <li><strong>Client:</strong> <code class="inline">Socket("127.0.0.1", 4000)</code> &rarr; send filename &rarr; read &amp; print lines until <code class="inline">null</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7. UDP Client-Server -->
+    <section class="card" id="prog-7">
+      <div class="card-header">
+        <h2 class="card-title"><span class="card-num">07.</span>UDP Client-Server Communication</h2>
+        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
+      </div>
+      <pre><code>// UDPS.java (Server)
+import java.io.*;
+import java.net.*;
+
+public class UDPS {
+    public static void main(String[] args) {
+        DatagramSocket skt = null;
+        try {
+            skt = new DatagramSocket(6788);
+            byte[] buffer = new byte[1000];
+            System.out.println("SERVER online!");
+            System.out.println("Waiting for request...");
+            while (true) {
+                DatagramPacket request = new DatagramPacket(buffer, buffer.length);
+                skt.receive(request);
+                String received = new String(request.getData(), 0, request.getLength());
+                System.out.println("Client: " + received);
+
+                String replyMsg = received + " server processed";
+                byte[] sendMsg = replyMsg.getBytes();
+                DatagramPacket reply = new DatagramPacket(
+                        sendMsg, sendMsg.length, request.getAddress(), request.getPort());
+                skt.send(reply);
+                System.out.println("Reply sent to client!");
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        } finally {
+            if (skt != null) skt.close();
+        }
+    }
+}
+
+// UDPC.java (Client)
+import java.io.*;
+import java.net.*;
+
+public class UDPC {
+    public static void main(String[] args) {
+        DatagramSocket skt = null;
+        try {
+            skt = new DatagramSocket();
+            String msg = "Hello Server";
+            byte[] b = msg.getBytes();
+            InetAddress host = InetAddress.getByName("127.0.0.1");
+            int serverSocket = 6788;
+
+            DatagramPacket request = new DatagramPacket(b, b.length, host, serverSocket);
+            skt.send(request);
+            System.out.println("Message sent to server: " + msg);
+
+            byte[] buffer = new byte[1000];
+            DatagramPacket reply = new DatagramPacket(buffer, buffer.length);
+            skt.receive(reply);
+            String response = new String(reply.getData(), 0, reply.getLength());
+            System.out.println("Client received: " + response);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        } finally {
+            if (skt != null) skt.close();
+        }
+    }
+}</code></pre>
+      <div class="trick">
+        <div class="trick-title">Easy to Remember Trick: "DatagramSocket + DatagramPacket (bytes, len, IP, port)"</div>
+        <ul>
+          <li><strong>Server:</strong> Bind port <code class="inline">6788</code> &rarr; <code class="inline">receive(request)</code> &rarr; reply using <code class="inline">request.getAddress()</code> &amp; <code class="inline">request.getPort()</code>.</li>
+          <li><strong>Client:</strong> <code class="inline">DatagramSocket()</code> &rarr; <code class="inline">send(request)</code> to <code class="inline">127.0.0.1:6788</code> &rarr; <code class="inline">receive(reply)</code>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function copyCode(btn) {
+      const code = btn.closest('.card').querySelector('pre code').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>
