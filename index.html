@@ -380,9 +380,9 @@ public class rsa {
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        System.out.println("Enter the Message tobe encrypted:");
+        System.out.print("Enter the Message to be encrypted: ");
         String msg = sc.nextLine();
-        System.out.println("Enter value of p and q\n");
+        System.out.print("Enter value of p and q: ");
         int p = sc.nextInt(), q = sc.nextInt();
 
         int n = p * q, phi = (p - 1) * (q - 1), e = 2, d = 2;
@@ -392,7 +392,7 @@ public class rsa {
         int len = msg.length();
         int[] enc = new int[len];
 
-        System.out.println("\n Encrypted message\n");
+        System.out.print("Encrypted message: ");
         for (int i = 0; i &lt; len; i++) {
             int val = msg.charAt(i) - 96;
             enc[i] = 1;
@@ -400,17 +400,18 @@ public class rsa {
             System.out.print(enc[i] + "" + (char)(enc[i] + 96));
         }
 
-        System.out.println("\n Decrypted message\n ");
+        System.out.print("\nDecrypted message: ");
         for (int i = 0; i &lt; len; i++) {
             int val = 1;
             for (int j = 0; j &lt; d; j++) val = (val * enc[i]) % n;
             System.out.print((char)(val + 96));
         }
+        System.out.println();
         sc.close();
     }
 }
 /* Output:
-Enter the Message tobe encrypted: hello
+Enter the Message to be encrypted: hello
 Enter value of p and q: 3 11
 Encrypted message: 17q26z12l12l9i
 Decrypted message: hello */</code></pre>
