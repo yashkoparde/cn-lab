@@ -230,7 +230,7 @@
     <div class="header-inner">
       <div class="title-row">
         <h1>Computer Networks Lab — Programs &amp; Tricks</h1>
-        <span class="badge">7 Java Programs</span>
+        <span class="badge">5 Java Programs</span>
       </div>
       <nav class="nav-pills" aria-label="Go to program">
         <a class="nav-btn" href="#prog-1">1. CRC-CCITT</a>
@@ -238,8 +238,6 @@
         <a class="nav-btn" href="#prog-3">3. RSA</a>
         <a class="nav-btn" href="#prog-4">4. Bellman-Ford</a>
         <a class="nav-btn" href="#prog-5">5. Leaky Bucket</a>
-        <a class="nav-btn" href="#prog-6">6. TCP File Transfer</a>
-        <a class="nav-btn" href="#prog-7">7. UDP Client-Server</a>
       </nav>
     </div>
   </header>
@@ -567,150 +565,6 @@ public class leaky {
       </div>
     </section>
 
-    <!-- 6. TCP File Transfer -->
-    <section class="card" id="prog-6">
-      <div class="card-header">
-        <h2 class="card-title"><span class="card-num">06.</span>TCP/IP Client-Server File Transfer</h2>
-        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
-      </div>
-      <pre><code>// TCPServer.java
-import java.io.*;
-import java.net.*;
-
-public class TCPServer {
-    public static void main(String[] args) throws Exception {
-        ServerSocket ss = new ServerSocket(4000);
-        System.out.println("Server ready for connection...");
-        Socket sock = ss.accept();
-
-        BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream()));
-        PrintWriter out = new PrintWriter(sock.getOutputStream(), true);
-
-        String fname = in.readLine();
-        File file = new File(fname);
-        if (file.exists()) {
-            BufferedReader fileReader = new BufferedReader(new FileReader(file));
-            String line;
-            while ((line = fileReader.readLine()) != null) {
-                out.println(line);
-            }
-            fileReader.close();
-        } else {
-            out.println("File not found!");
-        }
-        sock.close();
-        ss.close();
-    }
-}
-
-// TCPClient.java
-import java.io.*;
-import java.net.*;
-
-public class TCPClient {
-    public static void main(String[] args) throws Exception {
-        Socket sock = new Socket("127.0.0.1", 4000);
-        BufferedReader kb = new BufferedReader(new InputStreamReader(System.in));
-        PrintWriter out = new PrintWriter(sock.getOutputStream(), true);
-        BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream()));
-
-        System.out.print("Enter the file name: ");
-        String fname = kb.readLine();
-        out.println(fname);
-
-        String line;
-        while ((line = in.readLine()) != null) {
-            System.out.println(line);
-        }
-        sock.close();
-    }
-}</code></pre>
-      <div class="trick">
-        <div class="trick-title">Easy to Remember Trick: "ServerSocket &rarr; accept &rarr; readLine &rarr; FileReader &rarr; println"</div>
-        <ul>
-          <li><strong>Server:</strong> <code class="inline">ServerSocket(4000)</code> &rarr; <code class="inline">accept()</code> &rarr; read filename &rarr; if <code class="inline">file.exists()</code>, send lines via <code class="inline">PrintWriter</code>.</li>
-          <li><strong>Client:</strong> <code class="inline">Socket("127.0.0.1", 4000)</code> &rarr; send filename &rarr; read &amp; print lines until <code class="inline">null</code>.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 7. UDP Client-Server -->
-    <section class="card" id="prog-7">
-      <div class="card-header">
-        <h2 class="card-title"><span class="card-num">07.</span>UDP Client-Server Communication</h2>
-        <button class="copy-btn" onclick="copyCode(this)">Copy Code</button>
-      </div>
-      <pre><code>// UDPS.java (Server)
-import java.io.*;
-import java.net.*;
-
-public class UDPS {
-    public static void main(String[] args) {
-        DatagramSocket skt = null;
-        try {
-            skt = new DatagramSocket(6788);
-            byte[] buffer = new byte[1000];
-            System.out.println("SERVER online!");
-            System.out.println("Waiting for request...");
-            while (true) {
-                DatagramPacket request = new DatagramPacket(buffer, buffer.length);
-                skt.receive(request);
-                String received = new String(request.getData(), 0, request.getLength());
-                System.out.println("Client: " + received);
-
-                String replyMsg = received + " server processed";
-                byte[] sendMsg = replyMsg.getBytes();
-                DatagramPacket reply = new DatagramPacket(
-                        sendMsg, sendMsg.length, request.getAddress(), request.getPort());
-                skt.send(reply);
-                System.out.println("Reply sent to client!");
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        } finally {
-            if (skt != null) skt.close();
-        }
-    }
-}
-
-// UDPC.java (Client)
-import java.io.*;
-import java.net.*;
-
-public class UDPC {
-    public static void main(String[] args) {
-        DatagramSocket skt = null;
-        try {
-            skt = new DatagramSocket();
-            String msg = "Hello Server";
-            byte[] b = msg.getBytes();
-            InetAddress host = InetAddress.getByName("127.0.0.1");
-            int serverSocket = 6788;
-
-            DatagramPacket request = new DatagramPacket(b, b.length, host, serverSocket);
-            skt.send(request);
-            System.out.println("Message sent to server: " + msg);
-
-            byte[] buffer = new byte[1000];
-            DatagramPacket reply = new DatagramPacket(buffer, buffer.length);
-            skt.receive(reply);
-            String response = new String(reply.getData(), 0, reply.getLength());
-            System.out.println("Client received: " + response);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        } finally {
-            if (skt != null) skt.close();
-        }
-    }
-}</code></pre>
-      <div class="trick">
-        <div class="trick-title">Easy to Remember Trick: "DatagramSocket + DatagramPacket (bytes, len, IP, port)"</div>
-        <ul>
-          <li><strong>Server:</strong> Bind port <code class="inline">6788</code> &rarr; <code class="inline">receive(request)</code> &rarr; reply using <code class="inline">request.getAddress()</code> &amp; <code class="inline">request.getPort()</code>.</li>
-          <li><strong>Client:</strong> <code class="inline">DatagramSocket()</code> &rarr; <code class="inline">send(request)</code> to <code class="inline">127.0.0.1:6788</code> &rarr; <code class="inline">receive(reply)</code>.</li>
-        </ul>
-      </div>
-    </section>
   </main>
 
   <script>
