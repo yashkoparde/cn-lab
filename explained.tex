@@ -1,0 +1,141 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+\definecolor{codebg}{RGB}{246,248,250}
+\definecolor{codeframe}{RGB}{208,215,222}
+\definecolor{kwcolor}{RGB}{207,34,46}
+\definecolor{strcolor}{RGB}{10,48,105}
+\definecolor{cmtcolor}{RGB}{110,119,129}
+\definecolor{noteBG}{RGB}{238,246,255}
+\definecolor{noteBorder}{RGB}{9,105,218}
+
+\lstdefinestyle{javastyle}{
+    language=Java,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{kwcolor}\bfseries,
+    stringstyle=\color{strcolor},
+    commentstyle=\color{cmtcolor}\itshape,
+    tabsize=4,
+    showstringspaces=false,
+    breaklines=true
+}
+
+\newtcolorbox{blockbox}[1]{
+    colback=noteBG,
+    colframe=noteBorder,
+    boxrule=0.7pt,
+    arc=3pt,
+    left=8pt,
+    right=8pt,
+    top=5pt,
+    bottom=5pt,
+    title=\textbf{#1}
+}
+
+\titleformat{\section}{\Large\bfseries\color{noteBorder}}{\thesection.}{0.5em}{}
+
+\title{\textbf{CN Lab Programs — Block-by-Block Explanation}\\ \large CRC-CCITT, Sliding Window, Bellman-Ford, RSA \& Leaky Bucket}
+\author{BCS502 Study Guide}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{CRC-CCITT (16-bit Error Detection)}
+\begin{blockbox}{1. Generator Polynomial \& \texttt{crc(data)} Method}
+\begin{itemize}
+    \item \texttt{gen = "10001000000100001"} represents $x^{16}+x^{12}+x^5+1$ (17 bits).
+    \item Appends 16 zeros (\texttt{data + "0000000000000000"}) to make room for the 16-bit remainder.
+    \item Loops \texttt{i = 0} to \texttt{s.length - 17}: whenever \texttt{s[i] == '1'}, it XORs the next 17 bits with \texttt{gen} (\texttt{s[i+j] == gen.charAt(j) ? '0' : '1'}).
+    \item Returns the last 16 bits (\texttt{new String(s, s.length - 16, 16)}) as the CRC remainder.
+\end{itemize}
+\end{blockbox}
+\begin{blockbox}{2. Sender \& Receiver Check in \texttt{main}}
+\begin{itemize}
+    \item \textbf{Sender:} Reads \texttt{data}, computes \texttt{c = crc(data)}, and forms \texttt{code = data + c}.
+    \item \textbf{Receiver:} Reads \texttt{rec}, runs \texttt{rem = crc(rec)}. If \texttt{rem.matches("0\{16\}")} is true, no error occurred; otherwise an error is detected.
+\end{itemize}
+\end{blockbox}
+
+\section{Sliding Window Protocol (Go-Back-N Simulation)}
+\begin{blockbox}{1. Window State Variables}
+\begin{itemize}
+    \item \texttt{ws = 4}: maximum frames in flight at once.
+    \item \texttt{start = 0}: base of the window (oldest unacknowledged frame).
+    \item \texttt{next = 0}: next frame index to transmit.
+\end{itemize}
+\end{blockbox}
+\begin{blockbox}{2. Sending & Receiving Loops}
+\begin{itemize}
+    \item \textbf{Send loop:} Sends frames from \texttt{next} up to \texttt{start + ws} (bounded by \texttt{n}).
+    \item \textbf{Receive loop:} Uses \texttt{r.nextBoolean()} to simulate random frame loss.
+    \item If lost: prints NACK, sets \texttt{next = i}, and \texttt{break}s so the window retransmits from \texttt{i}.
+    \item If received: prints ACK and advances \texttt{next = ++start}, sliding the window forward.
+\end{itemize}
+\end{blockbox}
+
+\section{Bellman-Ford Shortest Path Algorithm}
+\begin{blockbox}{1. Graph Input & Initialization}
+\begin{itemize}
+    \item Reads \texttt{n} vertices and the \texttt{cost[n][n]} adjacency matrix (\texttt{0} means no direct edge).
+    \item Fills \texttt{dist[]} with \texttt{9999} (infinity) and sets \texttt{dist[src] = 0}.
+\end{itemize}
+\end{blockbox}
+\begin{blockbox}{2. Edge Relaxation (\texttt{n - 1} Passes)}
+\begin{itemize}
+    \item Runs \texttt{k = 1} to \texttt{n - 1} passes over all pairs \texttt{(i, j)}.
+    \item If edge \texttt{i -> j} exists (\texttt{cost[i][j] != 0}), \texttt{i} is reachable (\texttt{dist[i] != 9999}), and \texttt{dist[i] + cost[i][j] < dist[j]}, updates \texttt{dist[j]}.
+\end{itemize}
+\end{blockbox}
+
+\section{RSA Encryption & Decryption (Detailed)}
+\begin{blockbox}{1. \texttt{gcd(m, n)} Helper}
+Uses Euclid's algorithm (\texttt{while (n != 0) \{ r = m \% n; m = n; n = r; \}}) to compute the greatest common divisor. Needed to pick a public key \texttt{e} that is coprime to $\phi(n)$.
+\end{blockbox}
+\begin{blockbox}{2. Key Generation (\texttt{p, q, n, phi, e, d})}
+\begin{itemize}
+    \item Reads two prime numbers \texttt{p} and \texttt{q}.
+    \item Computes modulus \texttt{n = p * q} and Euler's totient \texttt{phi = (p - 1) * (q - 1)}.
+    \item Finds public exponent \texttt{e} (starting at 2) such that \texttt{gcd(e, phi) == 1}.
+    \item Finds private exponent \texttt{d} (starting at 2) such that \texttt{(e * d - 1) \% phi == 0} (i.e., $e \cdot d \equiv 1 \pmod{\phi}$).
+\end{itemize}
+\end{blockbox}
+\begin{blockbox}{3. Encryption Block}
+\begin{itemize}
+    \item Converts each character to a number: \texttt{val = msg.charAt(i) - 96} (so \texttt{'a' = 1, 'b' = 2, ...}).
+    \item Computes $C = \text{val}^e \bmod n$ using a loop of \texttt{e} multiplications modulo \texttt{n} (prevents integer overflow).
+    \item Stores ciphertext in \texttt{enc[i]} and prints both the integer and \texttt{(char)(enc[i] + 96)}.
+\end{itemize}
+\end{blockbox}
+\begin{blockbox}{4. Decryption Block}
+\begin{itemize}
+    \item For each \texttt{enc[i]}, computes $M = \text{enc}[i]^d \bmod n$ using a loop of \texttt{d} multiplications modulo \texttt{n}.
+    \item Converts back to a character with \texttt{(char)(val + 96)} and prints the original message.
+\end{itemize}
+\end{blockbox}
+
+\section{Leaky Bucket Congestion Control}
+\begin{blockbox}{1. Input & Validation}
+Reads bucket capacity \texttt{cap}, leak rate \texttt{process}, and simulation seconds \texttt{nsec} (validating \texttt{> 0} and \texttt{nsec <= 25}), plus packet sizes \texttt{inp[i] >= 0}.
+\end{blockbox}
+\begin{blockbox}{2. Simulation Loop (\texttt{i < nsec || count != 0})}
+\begin{itemize}
+    \item \textbf{Arrive:} \texttt{rec = (i < nsec) ? inp[i] : 0}; adds \texttt{rec} to \texttt{count}.
+    \item \textbf{Overflow:} If \texttt{count > cap}, \texttt{drop = count - cap} and \texttt{count = cap}.
+    \item \textbf{Leak:} \texttt{sent = Math.min(count, process)}; subtracts \texttt{sent} from \texttt{count} and prints the row. Continues after \texttt{nsec} until \texttt{count == 0}.
+\end{itemize}
+\end{blockbox}
+
+\end{document}
