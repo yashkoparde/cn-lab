@@ -237,7 +237,7 @@ public class rsa {
         Scanner sc = new Scanner(System.in);
         System.out.print("Enter the Message to be encrypted: ");
         String msg = sc.nextLine();
-        System.out.print("Enter value of p and q: ");
+        System.out.print("Enter value of p and q : ");
         int p = sc.nextInt(), q = sc.nextInt();
 
         int n = p * q, phi = (p - 1) * (q - 1), e = 2, d = 2;
@@ -247,7 +247,7 @@ public class rsa {
         int len = msg.length();
         int[] enc = new int[len];
 
-        System.out.print("Encrypted message: ");
+        System.out.print("Encrypted message : ");
         for (int i = 0; i < len; i++) {
             int val = msg.charAt(i) - 96;
             enc[i] = 1;
@@ -255,7 +255,7 @@ public class rsa {
             System.out.print(enc[i] + "" + (char)(enc[i] + 96));
         }
 
-        System.out.print("\nDecrypted message: ");
+        System.out.print("\nDecrypted message : ");
         for (int i = 0; i < len; i++) {
             int val = 1;
             for (int j = 0; j < d; j++) val = (val * enc[i]) % n;
@@ -267,9 +267,9 @@ public class rsa {
 }
 /* Output:
 Enter the Message to be encrypted: hello
-Enter value of p and q: 3 11
-Encrypted message: 17q26z12l12l9i
-Decrypted message: hello */
+Enter value of p and q : 3 11
+Encrypted message : 17q26z12l12l9i
+Decrypted message : hello */
 \end{lstlisting}
 \begin{trickbox}
 \textbf{Mnemonic: ``P, Q $\rightarrow$ N, Phi $\rightarrow$ E, D $\rightarrow$ Mod-Pow''}
